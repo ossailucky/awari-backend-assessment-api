@@ -1,5 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
+import { createParamDecorator, ExecutionContext as ExecContext } from '@nestjs/common';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -22,8 +23,6 @@ export class AuthGuard implements CanActivate {
 }
 
 // Decorator to get current user in resolvers
-import { createParamDecorator, ExecutionContext as ExecContext } from '@nestjs/common';
-
 export const CurrentUser = createParamDecorator(
   (data: unknown, context: ExecContext) => {
     const ctx = GqlExecutionContext.create(context);
