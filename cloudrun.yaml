@@ -1,0 +1,66 @@
+#!/bin/bash
+
+# GCP Deployment Script for Awari backend assessement API
+# Prerequisites: 
+# - gcloud CLI installed and authenticated
+# - Docker installed
+# - MongoDB Atlas or GCP MongoDB instance configured
+# - GCP Memorystore for Redis configured
+
+set -e
+
+# Configuration
+PROJECT_ID="your-gcp-project-id"
+REGION="us-central1"
+SERVICE_NAME="awari-backend-assessment-api"
+IMAGE_NAME="gcr.io/${PROJECT_ID}/${SERVICE_NAME}"
+
+echo "Starting deployment to GCP Cloud Run..."
+
+# 1. Set the project
+echo "Setting GCP project..."
+gcloud config set project $PROJECT_ID
+
+# 2. Enable required APIs
+echo "🔧 Enabling required GCP APIs..."
+gcloud services enable \
+  cloudbuild.googleapis.com \
+  run.googleapis.com \
+  secretmanager.googleapis.com \
+  redis.googleapis.com
+
+# 3. Build the Docker image
+echo "Building Docker image..."
+docker build -t $IMAGE_NAME:latest .
+
+# 4. Push to Google Container Registry
+echo "Pushing image to GCR..."
+docker push $IMAGE_NAME:latest
+
+# 5. Create secrets (run once, then comment out)
+echo "Creating secrets..."
+# Replace these with your actual values
+# echo -n "mongodb://your-mongodb-uri" | gcloud secrets create mongodb-uri --data-file=-
+# echo -n "your-redis-host" | gcloud secrets create redis-config --data-file=-
+
+# 6. Deploy to Cloud Run
+echo "Deploying to Cloud Run..."
+gcloud run services replace cloudrun.yaml --region=$REGION
+
+# 7. Allow unauthenticated access (optional, remove for production)
+echo "Configuring access..."
+gcloud run services add-iam-policy-binding $SERVICE_NAME \
+  --region=$REGION \
+  --member="allUsers" \
+  --role="roles/run.invoker"
+
+# 8. Get the service URL
+SERVICE_URL=$(gcloud run services describe $SERVICE_NAME --region=$REGION --format="value(status.url)")
+
+echo "Deployment completed!"
+echo " Service URL: $SERVICE_URL/graphql"
+echo "WebSocket URL: ${SERVICE_URL/https/wss}/graphql"
+
+# Test the deployment
+echo "Testing deployment..."
+curl -s "${SERVICE_URL}/graphql?query={__typename}" | grep -q "data" && echo " Health check passed!" || echo " Health check failed!"

@@ -1,99 +1,324 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Snappy Interaction API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A high-performance, real-time social media interaction API built with NestJS, GraphQL, MongoDB, and Redis. Features instant like/dislike updates via GraphQL subscriptions.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+##  Features
 
-## Description
+- **Real-time Updates**: GraphQL subscriptions with Redis PubSub for instant updates
+- **Atomic Operations**: MongoDB atomic updates ensure data consistency
+- **Scalable Architecture**: Optimized schema design with denormalized counts
+- **WebSocket Support**: Bi-directional communication for live interactions
+- **Docker Ready**: Complete containerization with docker-compose
+- **GCP Deployment**: Production-ready Cloud Run configuration
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+##  Prerequisites
 
-## Project setup
+- Node.js 18+
+- Docker & Docker Compose
+- MongoDB 8.0+
+- Redis 7.2+
 
+##  Technology Stack
+
+- **Framework**: NestJS with TypeScript
+- **GraphQL**: Apollo Server with Subscriptions
+- **Database**: MongoDB with Mongoose
+- **Cache/PubSub**: Redis with graphql-redis-subscriptions
+- **Cloud**: Google Cloud Platform (Cloud Run)
+
+## Installation
+
+### Local Setup
+
+1. **Clone the repository**
 ```bash
-$ npm install
+git clone <repository-url>
+cd awari-backend-assessment-api
 ```
 
-## Compile and run the project
-
+2. **Install dependencies**
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
-
+3. **Configure environment**
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cp .env.example .env
+# Edit .env with your configuration
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
+4. **Start services with Docker Compose**
 ```bash
-$ npm install -g mau
-$ mau deploy
+docker-compose up -d
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+5. **Run the application**
+```bash
+npm run start:dev
+```
 
-## Resources
+The API will be available at:
+- GraphQL Playground: http://localhost:3000/graphql
+- WebSocket: ws://localhost:3000/graphql
 
-Check out a few resources that may come in handy when working with NestJS:
+## Docker Deployment
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### Using Docker Compose (Recommended for Development)
 
-## Support
+```bash
+# Start all services
+docker-compose up -d
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+# View logs
+docker-compose logs -f api
 
-## Stay in touch
+# Stop all services
+docker-compose down
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+# Stop and remove volumes
+docker-compose down -v
+```
+
+The compose setup includes:
+- NestJS API (port 3000)
+- MongoDB (port 27017)
+- Redis (port 6379)
+- MongoDB Express UI (port 8081)
+- Redis Commander UI (port 8082)
+
+## ☁️ GCP Deployment
+
+### Prerequisites
+- GCP account with billing enabled
+- gcloud CLI installed and authenticated
+- MongoDB Atlas or GCP MongoDB instance
+- GCP Memorystore for Redis
+
+### Deployment Steps
+
+1. **Update configuration**
+```bash
+# Edit deploy-gcp.sh
+PROJECT_ID="your-gcp-project-id"
+REGION="us-central1"
+```
+
+2. **Create secrets**
+```bash
+echo -n "mongodb://your-connection-string" | \
+  gcloud secrets create mongodb-uri --data-file=-
+
+echo -n "your-redis-host" | \
+  gcloud secrets create redis-config --data-file=-
+```
+
+3. **Deploy**
+```bash
+chmod +x deploy-gcp.sh
+./deploy-gcp.sh
+```
+
+## API Documentation
+
+### Authentication
+
+All requests require the `X-User-Id` header:
+```
+X-User-Id: 507f1f77bcf86cd799439011
+```
+
+### Sample User IDs (from mongo-init.js)
+- User 1: `507f1f77bcf86cd799439011`
+- User 2: `507f1f77bcf86cd799439012`
+- User 3: `507f1f77bcf86cd799439013`
+
+### Sample Post IDs
+- Post 1: `507f1f77bcf86cd799439021`
+- Post 2: `507f1f77bcf86cd799439022`
+- Post 3: `507f1f77bcf86cd799439023`
+
+### Queries
+
+#### Get Post
+```graphql
+query GetPost {
+  post(id: "507f1f77bcf86cd799439021") {
+    id
+    title
+    content
+    authorId
+    likeCount
+    dislikeCount
+    hasLiked
+    hasDisliked
+    createdAt
+    updatedAt
+  }
+}
+```
+
+### Mutations
+
+#### Like Post
+```graphql
+mutation LikePost {
+  likePost(postId: "507f1f77bcf86cd799439021") {
+    success
+    message
+    post {
+      id
+      likeCount
+      dislikeCount
+      hasLiked
+      hasDisliked
+    }
+  }
+}
+```
+
+#### Dislike Post
+```graphql
+mutation DislikePost {
+  dislikePost(postId: "507f1f77bcf86cd799439021") {
+    success
+    message
+    post {
+      id
+      likeCount
+      dislikeCount
+      hasLiked
+      hasDisliked
+    }
+  }
+}
+```
+
+### Subscriptions
+
+#### Subscribe to Post Updates
+```graphql
+subscription OnPostUpdate {
+  onPostUpdate(postId: "507f1f77bcf86cd799439021") {
+    postId
+    likeCount
+    dislikeCount
+    timestamp
+  }
+}
+```
+
+## Testing the Real-time Feature
+
+1. **Open two browser tabs** with GraphQL Playground
+
+2. **Tab 1: Subscribe to updates**
+```graphql
+subscription {
+  onPostUpdate(postId: "507f1f77bcf86cd799439021") {
+    postId
+    likeCount
+    dislikeCount
+    timestamp
+  }
+}
+```
+
+3. **Tab 2: Like the post**
+```graphql
+mutation {
+  likePost(postId: "507f1f77bcf86cd799439021") {
+    success
+    message
+    post {
+      likeCount
+    }
+  }
+}
+```
+
+4. **Tab 1 will instantly receive the update!**
+
+## Architecture
+
+### Schema Design
+
+**Posts Collection**
+- `likedBy`: Array of user IDs (indexed for O(1) lookup)
+- `dislikedBy`: Array of user IDs (indexed for O(1) lookup)
+- `likeCount`: Denormalized count for fast retrieval
+- `dislikeCount`: Denormalized count for fast retrieval
+
+**Key Design Decisions**:
+- Denormalized counts prevent array length calculations
+- Indexed arrays enable fast membership checks
+- Atomic MongoDB operations ensure consistency
+- Redis PubSub scales across multiple instances
+
+### Real-time Flow
+
+1. User likes/dislikes a post
+2. MongoDB performs atomic update
+3. Service publishes event to Redis
+4. Redis broadcasts to all subscribed clients
+5. Clients receive instant updates
+
+## Security Considerations
+
+- Mock authentication provided
+- Input validation with NestJS ValidationPipe
+- MongoDB injection prevention via Mongoose
+- Rate limiting recommended for production
+- CORS configured (adjust for production)
+
+## Performance Optimizations
+
+- **Denormalized Counts**: No array length calculations
+- **Indexed Arrays**: Fast membership checks
+- **Atomic Updates**: Single database operation
+- **Redis PubSub**: Scales horizontally
+- **Connection Pooling**: Efficient resource usage
+- **Lean Queries**: Return plain objects
+
+## Troubleshooting
+
+### MongoDB Connection Issues
+```bash
+# Check if MongoDB is running
+docker-compose ps mongo
+
+# View MongoDB logs
+docker-compose logs mongo
+```
+
+### Redis Connection Issues
+```bash
+# Check if Redis is running
+docker-compose ps redis
+
+# Test Redis connection
+docker-compose exec redis redis-cli ping
+```
+
+### Subscription Not Working
+- Ensure Redis is running
+- Check WebSocket connection in browser DevTools
+- Verify correct post ID in subscription
+
+## Additional Resources
+
+- [NestJS Documentation](https://docs.nestjs.com)
+- [GraphQL Subscriptions](https://www.apollographql.com/docs/apollo-server/data/subscriptions/)
+- [MongoDB Atomic Operations](https://www.mongodb.com/docs/manual/core/write-operations-atomicity/)
+- [Redis PubSub](https://redis.io/docs/manual/pubsub/)
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+MIT
+
+##  Author
+
+Ossai Lucky
+
+---
+
+**Built with ❤️ using NestJS, GraphQL, MongoDB, and Redis**

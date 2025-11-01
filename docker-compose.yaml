@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  # NestJS API Service
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: awari-backend-assessment-api
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - MONGODB_URI=mongodb://mongo:27017/awariDB
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - mongo
+      - redis
+    volumes:
+      - ./src:/app/src
+      - ./package.json:/app/package.json
+    restart: unless-stopped
+    networks:
+      - awari-backend-assessment-network
+
+  # MongoDB Service
+  mongo:
+    image: mongo:8.0
+    container_name: awari-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=awariDB
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    restart: unless-stopped
+    networks:
+      - awari-backend-assessment-network
+
+  # Redis Service
+  redis:
+    image: redis:7.2-alpine
+    container_name: awari-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    networks:
+      - awari-backend-assessment-network
+
+  # MongoDB Express (Optional - for DB management UI)
+  mongo-express:
+    image: mongo-express:1.0.2
+    container_name: awari-mongo-express
+    ports:
+      - "8081:8081"
+    environment:
+      - ME_CONFIG_MONGODB_URL=mongodb://mongo:27017/
+      - ME_CONFIG_BASICAUTH_USERNAME=admin
+      - ME_CONFIG_BASICAUTH_PASSWORD=admin123
+    depends_on:
+      - mongo
+    restart: unless-stopped
+    networks:
+      - awari-backend-assessment-network
+
+  # Redis Commander (Optional - for Redis management UI)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: awari-redis-commander
+    ports:
+      - "8082:8081"
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - awari-backend-assessment-network
+
+volumes:
+  mongo-data:
+    driver: local
+  redis-data:
+    driver: local
+
+networks:
+  awari-backend-assessment-network:
+    driver: bridge
